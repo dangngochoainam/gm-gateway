@@ -6,7 +6,6 @@ attach:
 
 mod:
 	go mod tidy
-	go mod vendor
 
 run-watch:
 	CompileDaemon -graceful-kill=true -build="go build -v -gcflags all=-N -o ./cmd/server/bin ./cmd/server/main.go" -command="dlv exec ./cmd/server/bin --listen=:2302 --headless=true --api-version=2 --accept-multiclient --continue"
@@ -32,9 +31,18 @@ test:
 
 verify: lint build
 
+# Run before merging: builds against the released gopkg and gm-core in go.mod, not
+# the local ones go.work points at. Not part of verify, which must keep passing while
+# a cross-repo change is still unreleased.
+release-check:
+	GOWORK=off go mod tidy -diff
+	GOWORK=off go build ./...
+
 # No gen-proto target here on purpose. Protos and generated code live in gm-core and
 # nothing is ever generated into this repo, so the only honest place to run the
 # generator is gm-core itself:
 #
 #   cd ../gm-core && make gen-proto   # needs buf on the host, not in this container
-#   make mod                          # back here, to re-vendor the change
+#
+# In a task worktree go.work makes the change visible here straight away. Once gm-core
+# is tagged: go get github.com/dangngochoainam/gm-core@<tag> && make release-check

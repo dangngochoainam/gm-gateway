@@ -2,6 +2,10 @@ buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.11-202604152011
 buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.11-20260415201107-50325440f8f2.1/go.mod h1:tvtbpgaVXZX4g6Pn+AnzFycuRK3MOz5HJfEGeEllXYM=
 github.com/cespare/xxhash/v2 v2.3.0 h1:UL815xU9SqsFlibzuggzjXhog7bL6oX9BbNZnL2UFvs=
 github.com/cespare/xxhash/v2 v2.3.0/go.mod h1:VGX0DQ3Q6kWi7AoAeZDth3/j3BFtOZR5XLFGgcrjCOs=
+github.com/dangngochoainam/gm-core v0.1.0 h1:/QUgmNMECewoMF81PC1LOmDNSfOAPYaqtIjOniWnDlE=
+github.com/dangngochoainam/gm-core v0.1.0/go.mod h1:04EzNQ5+A9NB2qFBlqRtTeesSOV5UI2T0Wwn9H3IIu8=
+github.com/dangngochoainam/gopkg v0.1.0 h1:7BZMnzHG46tnd0iKJZBs3j+qseLx9689/HLWB0LEnoc=
+github.com/dangngochoainam/gopkg v0.1.0/go.mod h1:OtIWM5eiJf9UYJkbmaqkcOxNHH+f5MFFzCqJ/qgsM2A=
 github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc h1:U9qPSI2PIWSS1VwoXQT9A3Wy9MM3WgvqSxFWenqJduM=
 github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/frankban/quicktest v1.14.6 h1:7Xjx+VpznH+oBnejlPUj8oUpdxnVs4f8XU8WnHkI4W8=

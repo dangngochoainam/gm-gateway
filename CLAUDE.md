@@ -14,7 +14,7 @@ File này hướng dẫn Claude Code (claude.ai/code) khi làm việc với code
 # Môi trường dev bằng Docker
 make start              # docker compose -f docker-compose.debug.yaml up -d
 make attach             # Vào shell của container debug đang chạy
-make mod                # go mod tidy && go mod vendor
+make mod                # go mod tidy
 
 # Chạy
 make run                # go run cmd/server/main.go
@@ -22,12 +22,13 @@ make run-watch          # Live reload qua CompileDaemon (Delve ở port 2302)
 
 # Sinh code (proto nằm ở gm-core, không nằm ở đây — repo này không có target gen-proto)
 cd ../gm-core && make gen-proto   # chạy trên host: cần buf, image này không mang theo
-make mod                # quay lại đây, vendor lại để code sinh ra mới được nhận
+                        # trong worktree của task, go.work làm service thấy ngay code mới
 
 # Kiểm tra (config lint ở .golangci.yml)
 make fmt                # sửa format: gofmt + goimports
 make lint               # golangci-lint v2.14.0 — lint toàn repo
 make build              # go build ./...
+make release-check      # trước khi merge: build với GOWORK=off, chỉ với các tag trong go.mod
 make verify             # lint + build, không chạy test
 make test               # go test ./... — unit test, không tag
 ```
@@ -77,7 +78,7 @@ không giữ state: nó kết thúc HTTP, dịch sang gRPC, rồi forward.
 
 ### Package quan trọng
 
-Helper dùng chung nằm ở repo ngoài [`gopkg`](https://github.com/dangngochoainam/gopkg) (mount ở local qua `replace` trong `go.mod`). Xem repo đó để có tài liệu package mới nhất.
+Helper dùng chung nằm ở repo ngoài [`gopkg`](https://github.com/dangngochoainam/gopkg) (dùng theo tag trong `go.mod`). Xem repo đó để có tài liệu package mới nhất.
 
 ### Quy trình protobuf → Go
 
@@ -95,17 +96,18 @@ productdtov1 "github.com/dangngochoainam/gm-core/application/product/v1/dto"    
    `service/<service>.service.proto`
 2. `cd ../gm-core && make gen-proto` → buf regenerate ở đó. Repo này không có target `gen-proto`:
    không bao giờ generate gì vào đây
-3. `make mod` ở đây → tidy và vendor lại
-4. Đăng ký bộ route trong `cmd/server/main.go`: mỗi downstream service connection một lời gọi
-   `<service>svcv1.Register<Service>ServiceHandler(ctx, mux, conn)`
+3. Đăng ký bộ route trong `cmd/server/main.go`: mỗi downstream service connection một lời gọi
+   `<service>svcv1.Register<Service>ServiceHandler(ctx, mux, conn)`; `go.work` của task làm code mới
+   thấy được ngay
+4. Sau khi `gm-core` merge và có tag: `go get github.com/dangngochoainam/gm-core@<tag>`, `make mod`,
+   `make release-check`
 
 Khi một service phát hành `v2`, gateway có thể register cả `v1` lẫn `v2` trên cùng một mux trong lúc
 caller migrate, miễn là đường dẫn HTTP của chúng khác nhau.
 
 Gateway là process duy nhất chạy grpc-gateway mux, nên annotation `google.api.http` trên các proto
-đó tồn tại là vì nó. `gm-core` được dùng theo path
-(`replace github.com/dangngochoainam/gm-core => ../gm-core`) và bind-mount tại `/gm-core` trong
-container debug. Xem `../gm-core/CLAUDE.md` để biết các quy ước.
+đó tồn tại là vì nó. `gm-core` được dùng theo
+version tag, giống `gopkg`; không có `replace` và không có `vendor/`. Xem `../gm-core/CLAUDE.md` để biết các quy ước.
 
 ### Không có database
 
@@ -155,4 +157,4 @@ Config mặc định nhúng trong `configs/config.go` (dùng khi không có env 
 
 ## Docker
 
-- `docker-compose.debug.yaml` + `Dockerfile.debug` — môi trường phát triển với debugger Delve và hot reload CompileDaemon; publish port `50061:50051` (HTTP) và `2302:2302` (Delve), ngoài ra không gì khác; mount repo vào `/app`, kèm `../gopkg` và `../gm-core`
+- `docker-compose.debug.yaml` + `Dockerfile.debug` — môi trường phát triển với debugger Delve và hot reload CompileDaemon; publish port `50061:50051` (HTTP) và `2302:2302` (Delve), ngoài ra không gì khác; mount thư mục cha của repo vào `/work` để thấy `go.work` khi ở worktree của task, và giữ module cache trong volume `gomodcache`
