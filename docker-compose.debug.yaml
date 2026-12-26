@@ -5,11 +5,11 @@ services:
       context: .
       dockerfile: ./Dockerfile.debug
     volumes:
-      - ./:/app
-      # mount gopkg into container
-      - ../gopkg:/gopkg
-      # mount gm-core (shared protobuf contracts) into container
-      - ../gm-core:/gm-core
+      # The parent directory, so that go.work and the repos it points at are visible
+      # when this is a task worktree. Without a go.work, builds use the tags in go.mod.
+      - ..:/work
+      - gomodcache:/go/pkg/mod
+    working_dir: /work/gm-gateway
     ports:
       - "50061:50051" # HTTP gateway
       - "2302:2302" # Delve debugger port
@@ -18,11 +18,18 @@ services:
     stdin_open: true
     tty: true
     entrypoint: ["bash"]
+    environment:
+      # The repo is owned by the host user and the container runs as root, so git
+      # refuses to read it and `go build` fails while stamping VCS info.
+      GOFLAGS: -buildvcs=false
     # No DATABASE_POSTGRES__* here: the gateway is stateless and never opens a
     # database connection. State belongs to the domain services behind it.
     # cpus: 1
     # mem_limit: 512M
     # mem_reservation: 256M
+
+volumes:
+  gomodcache:
 
 networks:
   docker_stack:

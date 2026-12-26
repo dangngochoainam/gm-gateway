@@ -2,13 +2,9 @@ module github.com/dangngochoainam/gm-gateway
 
 go 1.24.0
 
-replace github.com/dangngochoainam/gopkg => ../gopkg
-
-replace github.com/dangngochoainam/gm-core => ../gm-core
-
 require (
-	github.com/dangngochoainam/gm-core v0.0.0
-	github.com/dangngochoainam/gopkg v0.0.0
+	github.com/dangngochoainam/gm-core v0.1.0
+	github.com/dangngochoainam/gopkg v0.1.0
 	github.com/google/uuid v1.6.0
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.27.3
 	github.com/rs/cors v1.11.1
