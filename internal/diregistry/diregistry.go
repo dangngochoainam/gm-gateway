@@ -13,7 +13,7 @@ var (
 	container *dig.Container
 )
 
-func BuildContainer() {
+func BuildContainer(cfg *configs.Config) {
 	ctn := dig.New()
 	provide := func(constructor any) {
 		if err := ctn.Provide(constructor); err != nil {
@@ -22,7 +22,7 @@ func BuildContainer() {
 	}
 
 	// CONFIG
-	provide(configs.LoadConfig)
+	provide(func() *configs.Config { return cfg })
 
 	// No database here on purpose: the gateway is stateless so it can scale
 	// horizontally and restart freely. State belongs to the domain services.

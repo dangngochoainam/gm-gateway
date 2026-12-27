@@ -152,8 +152,15 @@ map sang biến môi trường như sau:
 | `allowed_origins` | `ALLOWED_ORIGINS` — chuỗi phân tách bằng dấu phẩy, không bọc `[...]` |
 
 Config mặc định nhúng trong `configs/config.go` (dùng khi không có env nào ghi đè). Giá trị mặc
-định: HTTP `50051`, và `product` tại `localhost:50060`. Không có key `grpc_port` và không có
+định: HTTP `50051`. Không có key `grpc_port` và không có
 `database_postgres`: gateway chỉ lắng nghe HTTP và không giữ state.
+
+`main` gọi `configs.LoadConfig()` trước mọi thứ khác, rồi truyền vào `diregistry.BuildContainer(cfg)`.
+Thiếu hoặc sai config thì process thoát ngay và liệt kê mọi key lỗi theo tên biến môi trường, không in
+giá trị. Rule kiểm tra nằm ở tag `validate` trên struct. Default chỉ dành cho tham số tinh chỉnh.
+
+Bắt buộc, không có default: `GRPC_SERVICES__PRODUCT__HOST`, `GRPC_SERVICES__PRODUCT__PORT`,
+`ALLOWED_ORIGINS`. `ALLOWED_ORIGINS` không nhận `*`, vì CORS đang bật `AllowCredentials`.
 
 ## Docker
 

@@ -13,7 +13,7 @@ import (
 
 func TestMain(m *testing.M) {
 	// Recovery and AccessLog log through the package-level zap logger.
-	if err := loghelper.InitZapLogger("prod", "middleware-test"); err != nil {
+	if err := loghelper.InitZapLogger("info", "middleware-test"); err != nil {
 		panic(err)
 	}
 	os.Exit(m.Run())

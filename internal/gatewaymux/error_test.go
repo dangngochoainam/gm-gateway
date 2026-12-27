@@ -20,7 +20,7 @@ import (
 
 func TestMain(m *testing.M) {
 	// errorHandler and routingErrorHandler log through the package-level zap logger.
-	if err := loghelper.InitZapLogger("prod", "gatewaymux-test"); err != nil {
+	if err := loghelper.InitZapLogger("info", "gatewaymux-test"); err != nil {
 		panic(err)
 	}
 	os.Exit(m.Run())

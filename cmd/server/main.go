@@ -23,11 +23,14 @@ import (
 
 func main() {
 
-	diregistry.BuildContainer()
+	config, err := configs.LoadConfig()
+	if err != nil {
+		log.Fatal(err)
+	}
 
-	config := diregistry.GetDependency[*configs.Config]()
+	diregistry.BuildContainer(config)
 
-	err := loghelper.InitZapLogger(config.Env, "gm-gateway")
+	err = loghelper.InitZapLogger(config.LogLevel, "gm-gateway")
 	if err != nil {
 		log.Fatalf("failed to init logger: %v", err)
 	}
@@ -94,7 +97,7 @@ func main() {
 		MaxHeaderBytes:    config.Server.MaxHeaderBytes,
 	}
 
-	listenerHttp, err := net.Listen("tcp", fmt.Sprintf(":%s", config.HttpPort))
+	listenerHttp, err := net.Listen("tcp", fmt.Sprintf(":%d", config.HttpPort))
 	if err != nil {
 		log.Panic("Http Server: Can not create listener - err: ", err)
 	}
