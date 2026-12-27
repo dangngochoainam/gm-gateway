@@ -1,20 +1,16 @@
 package configs
 
 import (
-	"fmt"
 	"time"
 
 	"github.com/dangngochoainam/gopkg/confighelper"
 )
 
-// yaml format
+// yaml format. Tuning values only: downstream addresses and allowed origins have
+// no default, so a missing one stops the gateway instead of pointing it elsewhere.
 var defaultConfig = []byte(`
-env: dev
+log_level: info
 http_port: 50051
-grpc_services:
-  product:
-    host: localhost
-    port: 50060
 server:
   read_header_timeout: 5s
   read_timeout: 15s
@@ -25,17 +21,16 @@ server:
   shutdown_timeout: 10s
   max_request_body_bytes: 1048576
   max_header_bytes: 8192
-allowed_origins: "http://localhost:5173,http://172.93.163.153"
 
 `)
 
 type (
 	Config struct {
-		Env            string             `mapstructure:"env"`
-		HttpPort       string             `mapstructure:"http_port"`
+		LogLevel       string             `mapstructure:"log_level" validate:"oneof=debug info warn error"`
+		HttpPort       uint32             `mapstructure:"http_port" validate:"port"`
 		GrpcServices   GrpcServicesConfig `mapstructure:"grpc_services"`
 		Server         ServerConfig       `mapstructure:"server"`
-		AllowedOrigins []string           `mapstructure:"allowed_origins"`
+		AllowedOrigins []string           `mapstructure:"allowed_origins" validate:"required,dive,http_url"`
 	}
 
 	// GrpcServicesConfig holds the address of every downstream domain service
@@ -45,8 +40,8 @@ type (
 	}
 
 	GrpcServiceConfig struct {
-		Host string `mapstructure:"host"`
-		Port uint32 `mapstructure:"port"`
+		Host string `mapstructure:"host" validate:"required"`
+		Port uint32 `mapstructure:"port" validate:"required,port"`
 	}
 
 	// ServerConfig holds the HTTP server limits and the deadline applied to
@@ -59,15 +54,15 @@ type (
 	// It must also stay below WriteTimeout, or the error response cannot be
 	// written.
 	ServerConfig struct {
-		ReadHeaderTimeout   time.Duration `mapstructure:"read_header_timeout"`
-		ReadTimeout         time.Duration `mapstructure:"read_timeout"`
-		WriteTimeout        time.Duration `mapstructure:"write_timeout"`
-		IdleTimeout         time.Duration `mapstructure:"idle_timeout"`
-		RequestTimeout      time.Duration `mapstructure:"request_timeout"`
-		ShutdownDrainDelay  time.Duration `mapstructure:"shutdown_drain_delay"`
-		ShutdownTimeout     time.Duration `mapstructure:"shutdown_timeout"`
-		MaxRequestBodyBytes int64         `mapstructure:"max_request_body_bytes"`
-		MaxHeaderBytes      int           `mapstructure:"max_header_bytes"`
+		ReadHeaderTimeout   time.Duration `mapstructure:"read_header_timeout" validate:"gt=0"`
+		ReadTimeout         time.Duration `mapstructure:"read_timeout" validate:"gt=0"`
+		WriteTimeout        time.Duration `mapstructure:"write_timeout" validate:"gt=0"`
+		IdleTimeout         time.Duration `mapstructure:"idle_timeout" validate:"gt=0"`
+		RequestTimeout      time.Duration `mapstructure:"request_timeout" validate:"gt=0,ltfield=WriteTimeout"`
+		ShutdownDrainDelay  time.Duration `mapstructure:"shutdown_drain_delay" validate:"gte=0"`
+		ShutdownTimeout     time.Duration `mapstructure:"shutdown_timeout" validate:"gt=0"`
+		MaxRequestBodyBytes int64         `mapstructure:"max_request_body_bytes" validate:"gt=0"`
+		MaxHeaderBytes      int           `mapstructure:"max_header_bytes" validate:"gt=0"`
 	}
 )
 
@@ -76,7 +71,6 @@ func LoadConfig() (*Config, error) {
 
 	err := confighelper.Load(configMap, defaultConfig)
 	if err != nil {
-		fmt.Printf("Error while load config, err: %v", err)
 		return nil, err
 	}
 
